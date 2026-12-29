@@ -850,6 +850,29 @@ h1 {
   color: var(--charcoal-soft);
 }
 
+/* Install App Footer */
+.install-footer {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem 1rem;
+  text-align: center;
+}
+
+.install-btn {
+  padding: 0.48rem 1rem;
+}
+
+.install-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--charcoal-soft);
+}
+
 /* Undo Delete Toast */
 .undo-toast-region {
   position: fixed;

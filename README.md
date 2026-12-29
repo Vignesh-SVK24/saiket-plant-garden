@@ -11,7 +11,8 @@ An editorial botanical to-do app with subtle 3D depth, built with React, Vite, J
 - **Replant completed tasks:** At stage 2 (`Done`), the button becomes **Replant** to return the task to stage 0 (`To do`).
 - **Progress counter:** Displays an `x of y grown` count above the garden grid.
 - **Rename in place:** Click **Rename** to edit directly inside the card (`Enter` saves, `Escape` cancels; empty names are blocked). Tilt pauses while renaming.
-- **Delete with fade-out:** Cards softly fade out before deletion (and delete immediately when `prefers-reduced-motion` is enabled).
+- **Delete with undo:** Cards softly fade out before deletion (immediately when `prefers-reduced-motion` is enabled). An **Undo** bar stays for 5 seconds (pausing on hover or focus) and restores the exact task, stage, plant, and position.
+- **Installable app (PWA):** Includes a web manifest, botanical leaf icons (`192`, `512`, maskable `512`, `180` apple-touch-icon), and a hand-written service worker (`public/sw.js`, registered in production builds only) so built files, images, and the page shell work offline.
 - **Saved in `localStorage`:** Tasks persist under `"gardenTodo.tasks"` and safely fall back to an empty list if saved data is missing or broken.
 - **Tasteful 3D depth:**
   - Task cards tilt gently toward the mouse (up to `7°`) with lifted photo and title layers, a faint moving highlight, and a shifted shadow.
@@ -49,17 +50,24 @@ While any plant photo is missing, the app automatically falls back to `stage-0/1
    npm run dev
    ```
 4. Open the local URL printed in the terminal (usually `http://localhost:5173/`).
-5. To build and preview the production bundle:
+5. To build and preview the production bundle (required to test the service worker and PWA install):
    ```bash
    npm run build
    npm run preview
    ```
 
+## Installing as an App
+
+- **Chrome / Edge (desktop or Android):** When running the production build over HTTPS (or `localhost`), click the **Install app** button at the bottom of the page (or use the browser's install icon in the address bar).
+- **iPhone / iPad (Safari):** Tap **Share**, then **Add to Home Screen**.
+
+The service worker (`public/sw.js`) caches the app shell, built files, background image, stage images, and icons under a versioned cache (`garden-todo-v1`), using network-first for page loads so updates arrive smoothly while still opening offline.
+
 ## React Concepts & 3D CSS Used
 
 - **Function components:** `App`, `TaskForm`, `TaskList`, and `TaskItem` split the UI into focused pieces.
 - **`useState` (and lazy initialization):** Stores tasks (`App`), input text (`TaskForm`), and edit/flip/remove/fallback states (`TaskItem`). `useState(loadTasks)` reads `localStorage` only once on initial load.
-- **`useEffect`:** Persists tasks to `localStorage`, attaches/cleans up header parallax listeners, resets card tilt when disabled, and clears pending timers on unmount.
+- **`useEffect`:** Persists tasks to `localStorage`, attaches/cleans up header parallax and install-prompt listeners, manages the Undo toast timer with cleanup, resets card tilt when disabled, and clears pending animation timers on unmount.
 - **`useRef`:** Holds direct references to DOM elements and timer IDs so mouse tilt and parallax update CSS variables without triggering React re-renders.
 - **Custom hook (`src/hooks/useCardTilt.js`):** Packages the pointer-tracking and reset logic into a reusable `useCardTilt(enabled)` hook that returns `{ ref, tiltProps }`.
 - **Props & immutable updates:** Passes data and handler functions down as props and updates task arrays with spread, `.map()`, and `.filter()` using unique `task.id` keys.

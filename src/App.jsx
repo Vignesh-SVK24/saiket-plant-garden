@@ -60,7 +60,48 @@ function App() {
   const [filter, setFilter] = useState('all')
   const [lastDeleted, setLastDeleted] = useState(null)
   const [heroFailed, setHeroFailed] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState(null)
+  const [isInstalled, setIsInstalled] = useState(() => {
+    if (typeof window === 'undefined') {
+      return false
+    }
+    return Boolean(
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+    )
+  })
   const heroRef = useRef(null)
+
+  useEffect(() => {
+    function handleBeforeInstallPrompt(event) {
+      event.preventDefault()
+      setInstallPrompt(event)
+    }
+
+    function handleAppInstalled() {
+      setInstallPrompt(null)
+      setIsInstalled(true)
+    }
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+    window.addEventListener('appinstalled', handleAppInstalled)
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+      window.removeEventListener('appinstalled', handleAppInstalled)
+    }
+  }, [])
+
+  async function handleInstallClick() {
+    if (!installPrompt) {
+      return
+    }
+    installPrompt.prompt()
+    const choice = await installPrompt.userChoice
+    if (choice.outcome === 'accepted') {
+      setInstallPrompt(null)
+    }
+  }
 
   useEffect(() => {
     try {
@@ -352,6 +393,23 @@ function App() {
             onDeleteTask={deleteTask}
           />
         </section>
+
+        {!isInstalled && (
+          <footer className="install-footer" aria-label="Install app">
+            {installPrompt && (
+              <button
+                type="button"
+                className="btn btn-secondary install-btn"
+                onClick={handleInstallClick}
+              >
+                Install app
+              </button>
+            )}
+            <p className="install-hint">
+              On iPhone: tap Share, then Add to Home Screen.
+            </p>
+          </footer>
+        )}
       </main>
 
       <div className="undo-toast-region" aria-live="polite" aria-atomic="true">
