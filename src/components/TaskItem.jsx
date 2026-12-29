@@ -24,6 +24,18 @@ const STAGES = [
   },
 ]
 
+const GROW_DURATION_MS = 1800
+const REPLANT_DURATION_MS = 800
+const REDUCED_DURATION_MS = 260
+
+const GROWTH_PARTICLES = [
+  { id: 'p1', left: '34%', bottom: '32%', delay: '0.12s', kind: 'leaf' },
+  { id: 'p2', left: '48%', bottom: '28%', delay: '0.28s', kind: 'speck' },
+  { id: 'p3', left: '62%', bottom: '30%', delay: '0.20s', kind: 'leaf' },
+  { id: 'p4', left: '42%', bottom: '35%', delay: '0.42s', kind: 'speck' },
+  { id: 'p5', left: '56%', bottom: '33%', delay: '0.35s', kind: 'speck' },
+]
+
 function prefersReducedMotion() {
   return Boolean(
     typeof window !== 'undefined' &&
@@ -46,11 +58,12 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
   const [isLeavingFilter, setIsLeavingFilter] = useState(false)
   const [failedSources, setFailedSources] = useState({})
   const [displayedStage, setDisplayedStage] = useState(activeIndex)
-  const [isFlipping, setIsFlipping] = useState(false)
+  const [transition, setTransition] = useState(null)
 
-  // Keep timeout IDs in a ref so pending flips/exits clean up cleanly on unmount
+  // Keep timeout IDs in a ref so pending transitions/exits clean up cleanly on unmount
   const timersRef = useRef([])
   const isExiting = isRemoving || (isLeavingFilter && activeFilter !== 'all')
+  const isTransitioning = transition !== null
   const { ref: cardRef, tiltProps } = useCardTilt(!isEditing && !isExiting)
 
   useEffect(() => {
@@ -61,6 +74,17 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
     }
   }, [])
 
+  // Preload the next stage photo so the growth reveal never flashes blank
+  useEffect(() => {
+    const nextIndex = (activeIndex + 1) % 3
+    const nextSrc = getStageImageSrc(currentPlant, nextIndex, failedSources)
+    if (!nextSrc || typeof window === 'undefined') {
+      return
+    }
+    const img = new window.Image()
+    img.src = nextSrc
+  }, [activeIndex, currentPlant, failedSources])
+
   function handleImageError(src) {
     if (!src) {
       return
@@ -69,7 +93,7 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
   }
 
   function handleGrow() {
-    if (isExiting) {
+    if (isExiting || isTransitioning) {
       return
     }
 
@@ -93,23 +117,23 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
       return
     }
 
+    const isReplant = activeIndex === 2 && nextIndex === 0
+    const reduced = prefersReducedMotion()
+    const kind = reduced ? 'fade' : isReplant ? 'replant' : 'grow'
+    const duration = reduced
+      ? REDUCED_DURATION_MS
+      : isReplant
+        ? REPLANT_DURATION_MS
+        : GROW_DURATION_MS
+
+    setTransition({ from: displayedStage, to: nextIndex, kind })
     onGrowTask(task.id)
 
-    if (prefersReducedMotion()) {
-      setDisplayedStage(nextIndex)
-      setIsFlipping(false)
-      return
-    }
-
-    // Swap the photo halfway through the flip while the card is edge-on
-    setIsFlipping(true)
-    const swapTimer = setTimeout(() => {
-      setDisplayedStage(nextIndex)
-    }, 220)
     const endTimer = setTimeout(() => {
-      setIsFlipping(false)
-    }, 540)
-    timersRef.current.push(swapTimer, endTimer)
+      setDisplayedStage(nextIndex)
+      setTransition(null)
+    }, duration)
+    timersRef.current.push(endTimer)
   }
 
   function handleDelete() {
@@ -157,43 +181,78 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
     }
   }
 
+  function renderStageLayer(stageStep, roleClass, isHiddenFromAT) {
+    const stage = STAGES[stageStep]
+    const imageSrc = getStageImageSrc(currentPlant, stage.step, failedSources)
+    const altText = currentPlant
+      ? `${currentPlant.name}, ${stage.altSuffix}`
+      : `Garden plant, ${stage.altSuffix}`
+
+    if (!imageSrc) {
+      return (
+        <div
+          key={`${roleClass}-${stage.step}`}
+          className={`plant-layer plant-fallback ${roleClass}`}
+          role={isHiddenFromAT ? undefined : 'img'}
+          aria-label={isHiddenFromAT ? undefined : `${stage.label}: ${altText}`}
+          aria-hidden={isHiddenFromAT}
+        >
+          <span className="plant-fallback-emoji">{stage.emoji}</span>
+        </div>
+      )
+    }
+
+    return (
+      <img
+        key={`${roleClass}-${currentPlant ? currentPlant.id : 'default'}-${stage.step}`}
+        className={`plant-layer plant-photo ${roleClass}`}
+        src={imageSrc}
+        alt={isHiddenFromAT ? '' : altText}
+        aria-hidden={isHiddenFromAT}
+        onError={() => handleImageError(imageSrc)}
+      />
+    )
+  }
+
   const photoFrame = (
     <div className="plant-photo-frame">
-      <div className={isFlipping ? 'plant-flipper is-flipping' : 'plant-flipper'}>
-        {STAGES.map((stage) => {
-          const isActive = stage.step === displayedStage
-          const imageSrc = getStageImageSrc(currentPlant, stage.step, failedSources)
-          const altText = currentPlant
-            ? `${currentPlant.name}, ${stage.altSuffix}`
-            : `Garden plant, ${stage.altSuffix}`
+      <div className="plant-stage-window">
+        {transition ? (
+          <>
+            {renderStageLayer(
+              transition.from,
+              `is-outgoing is-${transition.kind}`,
+              true
+            )}
+            {renderStageLayer(
+              transition.to,
+              `is-incoming is-${transition.kind}`,
+              false
+            )}
+          </>
+        ) : (
+          renderStageLayer(displayedStage, 'is-steady', false)
+        )}
 
-          if (!imageSrc) {
-            return (
-              <div
-                key={stage.step}
+        {transition?.kind === 'grow' && (
+          <div className="growth-particles" aria-hidden="true">
+            {GROWTH_PARTICLES.map((particle) => (
+              <span
+                key={particle.id}
                 className={
-                  isActive ? 'plant-fallback is-active' : 'plant-fallback'
+                  particle.kind === 'leaf'
+                    ? 'growth-particle is-leaf'
+                    : 'growth-particle is-speck'
                 }
-                role={isActive ? 'img' : undefined}
-                aria-label={isActive ? `${stage.label}: ${altText}` : undefined}
-                aria-hidden={!isActive}
-              >
-                <span className="plant-fallback-emoji">{stage.emoji}</span>
-              </div>
-            )
-          }
-
-          return (
-            <img
-              key={`${currentPlant ? currentPlant.id : 'default'}-${stage.step}`}
-              className={isActive ? 'plant-photo is-active' : 'plant-photo'}
-              src={imageSrc}
-              alt={isActive ? altText : ''}
-              aria-hidden={!isActive}
-              onError={() => handleImageError(imageSrc)}
-            />
-          )
-        })}
+                style={{
+                  left: particle.left,
+                  bottom: particle.bottom,
+                  animationDelay: particle.delay,
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -307,7 +366,7 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
                   type="button"
                   className="btn btn-primary"
                   onClick={handleGrow}
-                  disabled={isExiting}
+                  disabled={isExiting || isTransitioning}
                   aria-label={
                     isDone ? `Replant "${task.text}"` : `Grow "${task.text}"`
                   }
