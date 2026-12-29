@@ -1,30 +1,32 @@
+const BASE = import.meta.env.BASE_URL
+
 // Single list of plants so adding a new plant only requires editing this file.
 export const PLANTS = [
   {
     id: 'sunflower',
     name: 'Sunflower',
     images: [
-      '/images/plants/sunflower-0.jpg',
-      '/images/plants/sunflower-1.jpg',
-      '/images/plants/sunflower-2.jpg',
+      `${BASE}images/plants/sunflower-0.jpg`,
+      `${BASE}images/plants/sunflower-1.jpg`,
+      `${BASE}images/plants/sunflower-2.jpg`,
     ],
   },
   {
     id: 'rose',
     name: 'Rose',
     images: [
-      '/images/plants/rose-0.jpg',
-      '/images/plants/rose-1.jpg',
-      '/images/plants/rose-2.jpg',
+      `${BASE}images/plants/rose-0.jpg`,
+      `${BASE}images/plants/rose-1.jpg`,
+      `${BASE}images/plants/rose-2.jpg`,
     ],
   },
   {
     id: 'lemon',
     name: 'Lemon tree',
     images: [
-      '/images/plants/lemon-0.jpg',
-      '/images/plants/lemon-1.jpg',
-      '/images/plants/lemon-2.jpg',
+      `${BASE}images/plants/lemon-0.jpg`,
+      `${BASE}images/plants/lemon-1.jpg`,
+      `${BASE}images/plants/lemon-2.jpg`,
     ],
   },
 ]
@@ -32,9 +34,9 @@ export const PLANTS = [
 export const DEFAULT_PLANT_ID = 'sunflower'
 
 export const DEFAULT_STAGE_IMAGES = [
-  '/images/stage-0.jpg',
-  '/images/stage-1.jpg',
-  '/images/stage-2.jpg',
+  `${BASE}images/stage-0.jpg`,
+  `${BASE}images/stage-1.jpg`,
+  `${BASE}images/stage-2.jpg`,
 ]
 
 export const STAGE_EMOJIS = ['🌱', '🌿', '🌳']

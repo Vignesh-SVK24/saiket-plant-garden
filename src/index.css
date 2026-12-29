@@ -47,13 +47,24 @@ body {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
   background-color: var(--cream);
-  background-image:
-    linear-gradient(rgba(246, 240, 228, 0.6), rgba(246, 240, 228, 0.6)),
-    url('/images/background.jpg');
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+}
+
+.app-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.app-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(246, 240, 228, 0.6);
 }
 
 /* Subtle paper grain overlay — never intercepts clicks */
@@ -1165,11 +1176,12 @@ h1 {
     display: none;
   }
 
-  .app-bg {
-    background-image:
-      linear-gradient(rgba(246, 240, 228, 0.78), rgba(246, 240, 228, 0.78)),
-      url('/images/background.jpg');
-    background-position: center top;
+  .app-bg-img {
+    object-position: center top;
+  }
+
+  .app-bg::after {
+    background-color: rgba(246, 240, 228, 0.78);
   }
 }
 

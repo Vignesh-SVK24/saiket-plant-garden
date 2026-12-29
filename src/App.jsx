@@ -255,6 +255,13 @@ function App() {
   return (
     <>
       <div className="app-bg" aria-hidden="true" />
+      <div className="app-bg" aria-hidden="true">
+        <img
+          className="app-bg-img"
+          src={`${import.meta.env.BASE_URL}images/background.jpg`}
+          alt=""
+        />
+      </div>
       <div className="paper-grain" aria-hidden="true" />
 
       <div className="floating-leaves" aria-hidden="true">
@@ -298,7 +305,7 @@ function App() {
             {!heroFailed && (
               <img
                 className="hero-image"
-                src="/images/hero.jpg"
+                src={`${import.meta.env.BASE_URL}images/hero.jpg`}
                 alt="Sunlit greenhouse wooden table with potted olive tree, herbs, and terracotta pots"
                 onError={() => setHeroFailed(true)}
               />
