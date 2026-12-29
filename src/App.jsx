@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import FilterBar from './components/FilterBar.jsx'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
+import UndoToast from './components/UndoToast.jsx'
 
 import { DEFAULT_PLANT_ID, getPlantById } from './plants.js'
 
@@ -57,6 +58,7 @@ function loadTasks() {
 function App() {
   const [tasks, setTasks] = useState(loadTasks)
   const [filter, setFilter] = useState('all')
+  const [lastDeleted, setLastDeleted] = useState(null)
   const [heroFailed, setHeroFailed] = useState(false)
   const heroRef = useRef(null)
 
@@ -161,7 +163,39 @@ function App() {
   }
 
   function deleteTask(id) {
+    const index = tasks.findIndex((task) => task.id === id)
+    if (index === -1) {
+      return
+    }
+    const removedTask = tasks[index]
+
     setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id))
+    setLastDeleted({
+      task: removedTask,
+      index,
+      token: Date.now() + Math.random(),
+    })
+  }
+
+  function undoDelete() {
+    if (!lastDeleted) {
+      return
+    }
+    const { task, index } = lastDeleted
+    setTasks((prevTasks) => {
+      if (prevTasks.some((item) => item.id === task.id)) {
+        return prevTasks
+      }
+      const next = [...prevTasks]
+      const insertAt = Math.min(index, next.length)
+      next.splice(insertAt, 0, task)
+      return next
+    })
+    setLastDeleted(null)
+  }
+
+  function dismissUndo() {
+    setLastDeleted(null)
   }
 
   // Derive counts and visible tasks directly from tasks + filter (no second state list)
@@ -319,6 +353,17 @@ function App() {
           />
         </section>
       </main>
+
+      <div className="undo-toast-region" aria-live="polite" aria-atomic="true">
+        {lastDeleted && (
+          <UndoToast
+            key={lastDeleted.token}
+            taskText={lastDeleted.task.text}
+            onUndo={undoDelete}
+            onDismiss={dismissUndo}
+          />
+        )}
+      </div>
     </>
   )
 }
