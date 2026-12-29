@@ -12,8 +12,10 @@ createRoot(document.getElementById('root')).render(
 // Register the service worker only in production builds so dev HMR stays unaffected.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Ignore registration errors if blocked by browser privacy settings
-    })
+    navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js`)
+      .catch(() => {
+        // Ignore registration errors if blocked by browser privacy settings
+      })
   })
 }
