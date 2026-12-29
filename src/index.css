@@ -210,17 +210,31 @@ h1 {
   color: var(--charcoal-soft);
 }
 
-/* Task Input Card */
+/* Task Input Card with subtle botanical nature & leaf accents */
 .plant-card {
+  position: relative;
+  overflow: hidden;
   margin-bottom: 2.25rem;
-  padding: 1.35rem 1.5rem;
+  padding: 1.4rem 1.5rem 1.35rem;
   border-radius: 20px;
   background-color: var(--cream-panel);
   border: 1px solid var(--hairline);
+  border-top: 3px solid var(--sage);
   box-shadow: var(--shadow-soft);
 }
 
+.plant-card-vine {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  width: 118px;
+  height: 42px;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
 .plant-label {
+  position: relative;
   display: block;
   margin-bottom: 0.7rem;
   font-family: var(--font-heading);
@@ -230,16 +244,34 @@ h1 {
 }
 
 .plant-row {
+  position: relative;
   display: flex;
   gap: 0.75rem;
   align-items: stretch;
 }
 
-.plant-input {
+.plant-input-wrap {
+  position: relative;
   flex: 1;
   min-width: 0;
-  padding: 0.72rem 0.95rem;
-  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+}
+
+.plant-input-leaf {
+  position: absolute;
+  left: 0.82rem;
+  width: 19px;
+  height: 19px;
+  pointer-events: none;
+}
+
+.plant-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0.72rem 0.95rem 0.72rem 2.5rem;
+  border: 1.5px solid var(--hairline);
   border-radius: 12px;
   background-color: var(--cream);
   color: var(--charcoal);
@@ -267,8 +299,11 @@ h1 {
 }
 
 .plant-picker-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.6rem;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--charcoal-soft);
@@ -276,8 +311,13 @@ h1 {
 
 .plant-picker-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.65rem;
+}
+
+.plant-picker.is-compact .plant-picker-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
 .plant-option {
@@ -285,8 +325,8 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.4rem 0.52rem;
+  gap: 0.38rem;
+  padding: 0.48rem 0.4rem 0.55rem;
   border-radius: 14px;
   border: 1.5px solid var(--hairline);
   background-color: var(--cream);
@@ -295,7 +335,7 @@ h1 {
   transition: transform 0.16s ease, opacity 0.16s ease;
 }
 
-.plant-option:hover {
+.plant-option:hover:not(.is-coming-soon) {
   transform: translateY(-1px);
   border-color: var(--sage);
 }
@@ -304,6 +344,41 @@ h1 {
   border-color: var(--terracotta);
   background-color: var(--cream-panel);
   box-shadow: 0 0 0 1px var(--terracotta);
+}
+
+.plant-option.is-coming-soon {
+  border-style: dashed;
+  border-color: var(--sage);
+  background-color: rgba(230, 235, 223, 0.38);
+  cursor: default;
+  justify-content: center;
+}
+
+.plant-option.is-coming-soon .plant-option-name {
+  color: var(--charcoal-soft);
+  font-style: italic;
+}
+
+.is-soon-thumb {
+  background-color: var(--cream-panel);
+  border: 1px dashed rgba(156, 175, 136, 0.55);
+}
+
+.soon-leaf-svg {
+  width: 72%;
+  height: 72%;
+  display: block;
+}
+
+.plant-option-leaf {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--sage);
+}
+
+.plant-option.is-selected .plant-option-leaf {
+  color: var(--terracotta);
 }
 
 .plant-option:has(.plant-radio:focus-visible) {
@@ -368,6 +443,10 @@ h1 {
 }
 
 .plant-option-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
   font-size: 0.82rem;
   font-weight: 500;
   line-height: 1.2;
@@ -1106,15 +1185,22 @@ h1 {
   }
 
   .plant-option {
-    padding: 0.35rem 0.25rem 0.42rem;
+    padding: 0.42rem 0.35rem 0.5rem;
   }
 
   .plant-option-name {
-    font-size: 0.76rem;
+    font-size: 0.79rem;
   }
 
   .plant-picker-grid {
-    gap: 0.42rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .plant-card-vine {
+    width: 86px;
+    height: 30px;
+    opacity: 0.5;
   }
 
   .card-actions .btn {

@@ -1,5 +1,5 @@
 // Bump this version whenever cached files or images change so old caches are removed.
-const CACHE_NAME = 'garden-todo-v1'
+const CACHE_NAME = 'garden-todo-v2'
 
 const PRECACHE_URLS = [
   '/',
@@ -15,6 +15,15 @@ const PRECACHE_URLS = [
   '/images/stage-0.jpg',
   '/images/stage-1.jpg',
   '/images/stage-2.jpg',
+  '/images/plants/sunflower-0.jpg',
+  '/images/plants/sunflower-1.jpg',
+  '/images/plants/sunflower-2.jpg',
+  '/images/plants/rose-0.jpg',
+  '/images/plants/rose-1.jpg',
+  '/images/plants/rose-2.jpg',
+  '/images/plants/lemon-0.jpg',
+  '/images/plants/lemon-1.jpg',
+  '/images/plants/lemon-2.jpg',
 ]
 
 // Optional plant photos are cached on demand when they exist so missing files never break install.
