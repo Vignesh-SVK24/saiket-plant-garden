@@ -708,12 +708,11 @@ h1 {
   width: 100%;
   min-width: 140px;
   aspect-ratio: 1 / 1;
-  perspective: 900px;
   transform-style: preserve-3d;
   transform: translateZ(26px);
 }
 
-.plant-flipper {
+.plant-stage-window {
   position: relative;
   width: 100%;
   height: 100%;
@@ -722,43 +721,119 @@ h1 {
   background-color: var(--cream-deep);
   border: 1px solid rgba(156, 175, 136, 0.35);
   box-shadow: 0 8px 18px rgba(46, 46, 43, 0.08);
-  backface-visibility: hidden;
 }
 
-.plant-flipper.is-flipping {
-  animation: plant-flip 0.54s cubic-bezier(0.37, 0, 0.63, 1);
-}
-
-.plant-photo {
+.plant-layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  opacity: 0;
 }
 
-.plant-photo.is-active {
-  opacity: 1;
+.plant-photo {
+  object-fit: cover;
 }
 
 .plant-fallback {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(--cream-deep);
-  opacity: 0;
-}
-
-.plant-fallback.is-active {
-  opacity: 1;
 }
 
 .plant-fallback-emoji {
   font-size: 4rem;
   line-height: 1;
+}
+
+.plant-layer.is-steady {
+  z-index: 1;
+  opacity: 1;
+}
+
+.plant-layer.is-outgoing {
+  z-index: 1;
+}
+
+.plant-layer.is-incoming {
+  z-index: 2;
+}
+
+/* Grow (0->1, 1->2): soft upward mask reveal from soil line + slow fade of old stage */
+.plant-layer.is-outgoing.is-grow {
+  animation: grow-old-fade 1.6s ease-in-out forwards;
+}
+
+.plant-layer.is-incoming.is-grow {
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    #000 42%,
+    rgba(0, 0, 0, 0) 58%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    #000 42%,
+    rgba(0, 0, 0, 0) 58%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-size: 100% 300%;
+  mask-size: 100% 300%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
+  animation: grow-reveal-up 1.8s ease-in-out forwards;
+}
+
+/* Replant (2->0): calm 0.8s cross-fade */
+.plant-layer.is-outgoing.is-replant {
+  animation: stage-fade-out 0.8s ease-in-out forwards;
+}
+
+.plant-layer.is-incoming.is-replant {
+  animation: stage-fade-in 0.8s ease-in-out forwards;
+}
+
+/* Reduced motion: short simple fade */
+.plant-layer.is-outgoing.is-fade {
+  animation: stage-fade-out 0.25s ease-out forwards;
+}
+
+.plant-layer.is-incoming.is-fade {
+  animation: stage-fade-in 0.25s ease-out forwards;
+}
+
+/* Soft floating leaf bits & light specks rising during growth */
+.growth-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.growth-particle {
+  position: absolute;
+  opacity: 0;
+  animation: particle-drift-up 1.4s ease-in-out forwards;
+}
+
+.growth-particle.is-leaf {
+  width: 11px;
+  height: 7px;
+  border-radius: 100% 0 100% 0;
+  background-color: rgba(156, 175, 136, 0.72);
+}
+
+.growth-particle.is-speck {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: rgba(252, 249, 242, 0.88);
+  box-shadow: 0 0 6px rgba(246, 240, 228, 0.85);
 }
 
 /* Card Body */
@@ -1091,18 +1166,65 @@ h1 {
   }
 }
 
-@keyframes plant-flip {
+@keyframes grow-reveal-up {
   0% {
-    transform: rotateY(0deg) scale(1);
+    opacity: 0;
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
   }
-  42% {
-    transform: rotateY(88deg) scale(0.96);
-  }
-  58% {
-    transform: rotateY(-88deg) scale(0.96);
+  12% {
+    opacity: 1;
+    -webkit-mask-position: 0% 10%;
+    mask-position: 0% 10%;
   }
   100% {
-    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+    -webkit-mask-position: 0% 100%;
+    mask-position: 0% 100%;
+  }
+}
+
+@keyframes grow-old-fade {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes stage-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stage-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes particle-drift-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-12deg);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -110px, 0) rotate(28deg);
   }
 }
 
@@ -1246,10 +1368,14 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .task-slot,
   .task-slot.is-removing,
-  .plant-flipper.is-flipping,
   .drift-leaf,
+  .growth-particles,
   .undo-toast {
     animation: none !important;
+  }
+
+  .growth-particles {
+    display: none;
   }
 
   .task-card,
