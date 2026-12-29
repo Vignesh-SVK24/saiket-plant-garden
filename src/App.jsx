@@ -156,6 +156,7 @@ function App() {
 
   return (
     <>
+      <div className="app-bg" aria-hidden="true" />
       <div className="paper-grain" aria-hidden="true" />
 
       <div className="floating-leaves" aria-hidden="true">
