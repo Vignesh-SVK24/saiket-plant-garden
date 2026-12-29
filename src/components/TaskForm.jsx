@@ -101,6 +101,32 @@ function TaskForm({ onAddTask }) {
         value={selectedPlant}
         onChange={setSelectedPlant}
       />
+
+      <svg
+        className="plant-card-sprig"
+        viewBox="0 0 64 28"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 24C18 18 36 14 58 10"
+          stroke="#9CAF88"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+        <path
+          d="M18 18C14 11 19 6 26 8C25 14 22 17 18 18Z"
+          stroke="#9CAF88"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M38 14C37 21 43 24 49 21C47 16 43 13 38 14Z"
+          stroke="#9CAF88"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      </svg>
     </form>
   )
 }

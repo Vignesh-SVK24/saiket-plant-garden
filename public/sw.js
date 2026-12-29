@@ -1,5 +1,5 @@
 // Bump this version whenever cached files or images change so old caches are removed.
-const CACHE_NAME = 'garden-todo-v2'
+const CACHE_NAME = 'garden-todo-v3'
 
 const PRECACHE_URLS = [
   '/',

@@ -24,7 +24,7 @@ An editorial botanical to-do app with subtle 3D depth, built with React, Vite, J
 
 ## Images
 
-Stored in `public/images/` (note: the botanical photos were AI-generated):
+Stored in `public/images/` (**Images generated with Google Gemini (AI)**):
 - `background.jpg` — fixed full-screen botanical wall background
 - `hero.jpg` — header greenhouse scene
 - `stage-0.jpg` — default / fallback stage 0 seedling (`To do`)
