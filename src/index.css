@@ -289,6 +289,68 @@ h1 {
   color: var(--charcoal);
 }
 
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.46rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--hairline);
+  background-color: var(--cream-panel);
+  color: var(--charcoal);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.filter-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--sage);
+}
+
+.filter-btn.is-active {
+  background-color: var(--terracotta);
+  border-color: var(--charcoal);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 0 rgba(46, 46, 43, 0.2);
+}
+
+.filter-indicator {
+  font-size: 0.55rem;
+  line-height: 1;
+}
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background-color: var(--cream-deep);
+  color: var(--charcoal);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.filter-btn.is-active .filter-count {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
 /* Task Card Grid: 2 columns on wide screens, 1 below 700px */
 .task-grid {
   list-style: none;

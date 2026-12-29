@@ -1,7 +1,28 @@
 import TaskItem from './TaskItem.jsx'
 
-function TaskList({ tasks, onEditTask, onGrowTask, onDeleteTask }) {
+const EMPTY_MESSAGES = {
+  all: {
+    title: 'A quiet bed, waiting for its first seed',
+    text: 'Add a task in the card above to plant something new in your garden.',
+  },
+  todo: {
+    title: 'No seeds waiting to sprout',
+    text: 'Every task has started growing — plant a new one above or check another view.',
+  },
+  growing: {
+    title: 'Nothing mid-bloom right now',
+    text: 'Press Grow on a To do task to move it into this bed.',
+  },
+  done: {
+    title: 'No olive trees fully grown yet',
+    text: 'Keep tending your Growing tasks until they reach Done.',
+  },
+}
+
+function TaskList({ tasks, activeFilter, onEditTask, onGrowTask, onDeleteTask }) {
   if (tasks.length === 0) {
+    const empty = EMPTY_MESSAGES[activeFilter] || EMPTY_MESSAGES.all
+
     return (
       <div className="empty-garden">
         <svg
@@ -54,10 +75,8 @@ function TaskList({ tasks, onEditTask, onGrowTask, onDeleteTask }) {
           />
         </svg>
 
-        <h3 className="empty-title">A quiet bed, waiting for its first seed</h3>
-        <p className="empty-text">
-          Add a task in the card above to plant something new in your garden.
-        </p>
+        <h3 className="empty-title">{empty.title}</h3>
+        <p className="empty-text">{empty.text}</p>
       </div>
     )
   }
@@ -68,6 +87,7 @@ function TaskList({ tasks, onEditTask, onGrowTask, onDeleteTask }) {
         <TaskItem
           key={task.id}
           task={task}
+          activeFilter={activeFilter}
           onEditTask={onEditTask}
           onGrowTask={onGrowTask}
           onDeleteTask={onDeleteTask}

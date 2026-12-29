@@ -33,7 +33,7 @@ function prefersReducedMotion() {
   )
 }
 
-function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
+function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) {
   const activeIndex =
     task.stage === 0 || task.stage === 1 || task.stage === 2 ? task.stage : 0
   const currentStage = STAGES[activeIndex]
@@ -42,13 +42,15 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(task.text)
   const [isRemoving, setIsRemoving] = useState(false)
+  const [isLeavingFilter, setIsLeavingFilter] = useState(false)
   const [failedImages, setFailedImages] = useState({})
   const [displayedStage, setDisplayedStage] = useState(activeIndex)
   const [isFlipping, setIsFlipping] = useState(false)
 
-  // Keep timeout IDs in a ref so pending flips/deletes clean up cleanly on unmount
+  // Keep timeout IDs in a ref so pending flips/exits clean up cleanly on unmount
   const timersRef = useRef([])
-  const { ref: cardRef, tiltProps } = useCardTilt(!isEditing && !isRemoving)
+  const isExiting = isRemoving || (isLeavingFilter && activeFilter !== 'all')
+  const { ref: cardRef, tiltProps } = useCardTilt(!isEditing && !isExiting)
 
   useEffect(() => {
     const timers = timersRef.current
@@ -63,11 +65,30 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
   }
 
   function handleGrow() {
-    if (isRemoving) {
+    if (isExiting) {
       return
     }
 
     const nextIndex = (activeIndex + 1) % 3
+
+    // When a filter is active, moving stages always removes this card from the current view
+    if (activeFilter !== 'all') {
+      if (prefersReducedMotion()) {
+        setDisplayedStage(nextIndex)
+        onGrowTask(task.id)
+        return
+      }
+
+      setIsLeavingFilter(true)
+      const leaveTimer = setTimeout(() => {
+        setIsLeavingFilter(false)
+        setDisplayedStage(nextIndex)
+        onGrowTask(task.id)
+      }, 280)
+      timersRef.current.push(leaveTimer)
+      return
+    }
+
     onGrowTask(task.id)
 
     if (prefersReducedMotion()) {
@@ -88,7 +109,7 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
   }
 
   function handleDelete() {
-    if (isRemoving) {
+    if (isExiting) {
       return
     }
 
@@ -101,7 +122,7 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
   }
 
   function startEditing() {
-    if (isRemoving) {
+    if (isExiting) {
       return
     }
     setDraft(task.text)
@@ -200,7 +221,7 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
   )
 
   return (
-    <li className={isRemoving ? 'task-slot is-removing' : 'task-slot'}>
+    <li className={isExiting ? 'task-slot is-removing' : 'task-slot'}>
       <article
         ref={cardRef}
         className={isDone ? 'task-card is-done' : 'task-card'}
@@ -262,7 +283,7 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
                   type="button"
                   className="btn btn-primary"
                   onClick={handleGrow}
-                  disabled={isRemoving}
+                  disabled={isExiting}
                   aria-label={
                     isDone ? `Replant "${task.text}"` : `Grow "${task.text}"`
                   }
@@ -273,7 +294,7 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
                   type="button"
                   className="btn btn-secondary"
                   onClick={startEditing}
-                  disabled={isRemoving}
+                  disabled={isExiting}
                   aria-label={`Rename "${task.text}"`}
                 >
                   Rename
@@ -282,7 +303,7 @@ function TaskItem({ task, onEditTask, onGrowTask, onDeleteTask }) {
                   type="button"
                   className="btn btn-ghost"
                   onClick={handleDelete}
-                  disabled={isRemoving}
+                  disabled={isExiting}
                   aria-label={`Delete "${task.text}"`}
                 >
                   Delete

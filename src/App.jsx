@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import FilterBar from './components/FilterBar.jsx'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 
 const STORAGE_KEY = 'gardenTodo.tasks'
+
+const FILTER_STAGE = {
+  todo: 0,
+  growing: 1,
+  done: 2,
+}
 
 function createId() {
   return crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())
@@ -34,6 +41,7 @@ function loadTasks() {
 
 function App() {
   const [tasks, setTasks] = useState(loadTasks)
+  const [filter, setFilter] = useState('all')
   const [heroFailed, setHeroFailed] = useState(false)
   const heroRef = useRef(null)
 
@@ -106,6 +114,11 @@ function App() {
       stage: 0,
     }
     setTasks((prevTasks) => [...prevTasks, newTask])
+
+    // New tasks start at stage 0 (To do), so switch to All if current filter would hide it
+    if (filter === 'growing' || filter === 'done') {
+      setFilter('all')
+    }
   }
 
   function editTask(id, newText) {
@@ -128,7 +141,18 @@ function App() {
     setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id))
   }
 
-  const grownCount = tasks.filter((task) => task.stage === 2).length
+  // Derive counts and visible tasks directly from tasks + filter (no second state list)
+  const counts = {
+    all: tasks.length,
+    todo: tasks.filter((task) => task.stage === 0).length,
+    growing: tasks.filter((task) => task.stage === 1).length,
+    done: tasks.filter((task) => task.stage === 2).length,
+  }
+
+  const visibleTasks =
+    filter === 'all'
+      ? tasks
+      : tasks.filter((task) => task.stage === FILTER_STAGE[filter])
 
   return (
     <>
@@ -251,13 +275,20 @@ function App() {
 
             {tasks.length > 0 && (
               <p className="grown-count" aria-live="polite">
-                {grownCount} of {tasks.length} grown
+                {counts.done} of {counts.all} grown
               </p>
             )}
           </div>
 
+          <FilterBar
+            activeFilter={filter}
+            counts={counts}
+            onSelectFilter={setFilter}
+          />
+
           <TaskList
-            tasks={tasks}
+            tasks={visibleTasks}
+            activeFilter={filter}
             onEditTask={editTask}
             onGrowTask={growTask}
             onDeleteTask={deleteTask}
