@@ -5,7 +5,9 @@ An editorial botanical to-do app with subtle 3D depth, built with React, Vite, J
 ## Features
 
 - **Plant tasks:** Add tasks from the **What will you plant today?** card using the **Plant** button or `Enter`. Empty or spaces-only names are ignored.
-- **Photographic growth stages:** Each task shows a square plant photo (`stage-0.jpg` seedling → `stage-1.jpg` young plant → `stage-2.jpg` olive tree) with a stage label (`To do`, `Growing`, `Done`) and a 3-step growth bar. If a photo fails to load, it falls back to an emoji (`🌱`, `🌿`, `🌳`).
+- **Choose your plant:** Pick **Sunflower**, **Rose**, or **Lemon tree** via an accessible radio-card picker in the add form (defaults to Sunflower and remembers your last choice). Change a task's plant anytime while renaming — **Save** and **Cancel** apply to both name and plant.
+- **Stage filters:** Filter tasks by **All**, **To do**, **Growing**, or **Done** with live counts and friendly empty messages per view. Adding a task hidden by the active filter switches back to **All**.
+- **Photographic growth stages:** Each task shows a square photo for its plant and stage (falling back to `stage-0/1/2.jpg`, then 🌱 / 🌿 / 🌳 if a file is missing), with a stage label, plant name, and 3-step growth bar.
 - **Replant completed tasks:** At stage 2 (`Done`), the button becomes **Replant** to return the task to stage 0 (`To do`).
 - **Progress counter:** Displays an `x of y grown` count above the garden grid.
 - **Rename in place:** Click **Rename** to edit directly inside the card (`Enter` saves, `Escape` cancels; empty names are blocked). Tilt pauses while renaming.
@@ -21,11 +23,19 @@ An editorial botanical to-do app with subtle 3D depth, built with React, Vite, J
 
 ## Images
 
-Stored in `public/images/` (note: all four botanical photos were AI-generated):
+Stored in `public/images/` (note: the botanical photos were AI-generated):
+- `background.jpg` — fixed full-screen botanical wall background
 - `hero.jpg` — header greenhouse scene
-- `stage-0.jpg` — stage 0 seedling (`To do`)
-- `stage-1.jpg` — stage 1 young plant (`Growing`)
-- `stage-2.jpg` — stage 2 olive tree (`Done`)
+- `stage-0.jpg` — default / fallback stage 0 seedling (`To do`)
+- `stage-1.jpg` — default / fallback stage 1 young plant (`Growing`)
+- `stage-2.jpg` — default / fallback stage 2 olive tree (`Done`)
+
+Optional per-plant photos go in `public/images/plants/`:
+- `sunflower-0.jpg`, `sunflower-1.jpg`, `sunflower-2.jpg`
+- `rose-0.jpg`, `rose-1.jpg`, `rose-2.jpg`
+- `lemon-0.jpg`, `lemon-1.jpg`, `lemon-2.jpg`
+
+While any plant photo is missing, the app automatically falls back to `stage-0/1/2.jpg`, and then to the emoji (`🌱`, `🌿`, `🌳`). To add a new plant later, edit `src/plants.js`.
 
 ## How to Run
 

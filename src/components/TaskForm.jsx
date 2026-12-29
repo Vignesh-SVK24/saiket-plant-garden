@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { DEFAULT_PLANT_ID } from '../plants.js'
+import PlantPicker from './PlantPicker.jsx'
 
 function TaskForm({ onAddTask }) {
   const [text, setText] = useState('')
+  const [selectedPlant, setSelectedPlant] = useState(DEFAULT_PLANT_ID)
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -11,8 +14,9 @@ function TaskForm({ onAddTask }) {
       return
     }
 
-    onAddTask(trimmed)
+    onAddTask(trimmed, selectedPlant)
     setText('')
+    // Keep selectedPlant unchanged so the user's last choice stays selected
   }
 
   return (
@@ -38,6 +42,12 @@ function TaskForm({ onAddTask }) {
           Plant
         </button>
       </div>
+
+      <PlantPicker
+        name="new-task-plant"
+        value={selectedPlant}
+        onChange={setSelectedPlant}
+      />
     </form>
   )
 }

@@ -255,6 +255,134 @@ h1 {
   border-color: var(--sage);
 }
 
+/* Plant Picker (accessible radio cards) */
+.plant-picker {
+  border: 0;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.plant-picker.is-compact {
+  margin-top: 0.15rem;
+}
+
+.plant-picker-legend {
+  padding: 0;
+  margin-bottom: 0.55rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--charcoal-soft);
+}
+
+.plant-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.plant-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.4rem 0.52rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--hairline);
+  background-color: var(--cream);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.plant-option:hover {
+  transform: translateY(-1px);
+  border-color: var(--sage);
+}
+
+.plant-option.is-selected {
+  border-color: var(--terracotta);
+  background-color: var(--cream-panel);
+  box-shadow: 0 0 0 1px var(--terracotta);
+}
+
+.plant-option:has(.plant-radio:focus-visible) {
+  outline: 2.5px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.plant-option-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 72px;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--cream-deep);
+}
+
+.plant-picker.is-compact .plant-option-thumb {
+  max-width: 48px;
+  border-radius: 8px;
+}
+
+.plant-option-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.plant-option-emoji {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.plant-option-tick {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background-color: var(--terracotta);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(46, 46, 43, 0.25);
+}
+
+.plant-picker.is-compact .plant-option-tick {
+  width: 16px;
+  height: 16px;
+  font-size: 0.65rem;
+  top: 2px;
+  right: 2px;
+}
+
+.plant-option-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--charcoal);
+}
+
+.plant-option.is-selected .plant-option-name {
+  font-weight: 600;
+}
+
+.task-plant-name {
+  font-weight: 400;
+  color: var(--charcoal-soft);
+}
+
 /* Garden Section Header */
 .garden-section {
   display: flex;
@@ -871,6 +999,18 @@ h1 {
 
   .task-card {
     padding: 0.85rem 0.85rem 1.05rem;
+  }
+
+  .plant-option {
+    padding: 0.35rem 0.25rem 0.42rem;
+  }
+
+  .plant-option-name {
+    font-size: 0.76rem;
+  }
+
+  .plant-picker-grid {
+    gap: 0.42rem;
   }
 
   .card-actions .btn {

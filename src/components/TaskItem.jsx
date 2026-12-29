@@ -1,27 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCardTilt } from '../hooks/useCardTilt.js'
+import { STAGE_EMOJIS, getPlantById, getStageImageSrc } from '../plants.js'
+import PlantPicker from './PlantPicker.jsx'
 
 const STAGES = [
   {
     step: 0,
-    emoji: '🌱',
+    emoji: STAGE_EMOJIS[0],
     label: 'To do',
-    src: '/images/stage-0.jpg',
-    alt: 'Young green seedling sprouting in a terracotta pot',
+    altSuffix: 'seedling sprouting in a terracotta pot',
   },
   {
     step: 1,
-    emoji: '🌿',
+    emoji: STAGE_EMOJIS[1],
     label: 'Growing',
-    src: '/images/stage-1.jpg',
-    alt: 'Leafy young plant with fresh water droplets in a terracotta pot',
+    altSuffix: 'young plant growing in a terracotta pot',
   },
   {
     step: 2,
-    emoji: '🌳',
+    emoji: STAGE_EMOJIS[2],
     label: 'Done',
-    src: '/images/stage-2.jpg',
-    alt: 'Mature miniature olive tree growing in a terracotta pot',
+    altSuffix: 'fully grown plant in a terracotta pot',
   },
 ]
 
@@ -37,13 +36,15 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
   const activeIndex =
     task.stage === 0 || task.stage === 1 || task.stage === 2 ? task.stage : 0
   const currentStage = STAGES[activeIndex]
+  const currentPlant = getPlantById(task.plant)
   const isDone = activeIndex === 2
 
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(task.text)
+  const [draftPlant, setDraftPlant] = useState(task.plant || '')
   const [isRemoving, setIsRemoving] = useState(false)
   const [isLeavingFilter, setIsLeavingFilter] = useState(false)
-  const [failedImages, setFailedImages] = useState({})
+  const [failedSources, setFailedSources] = useState({})
   const [displayedStage, setDisplayedStage] = useState(activeIndex)
   const [isFlipping, setIsFlipping] = useState(false)
 
@@ -60,8 +61,11 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
     }
   }, [])
 
-  function handleImageError(step) {
-    setFailedImages((prev) => ({ ...prev, [step]: true }))
+  function handleImageError(src) {
+    if (!src) {
+      return
+    }
+    setFailedSources((prev) => (prev[src] ? prev : { ...prev, [src]: true }))
   }
 
   function handleGrow() {
@@ -126,6 +130,7 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
       return
     }
     setDraft(task.text)
+    setDraftPlant(task.plant || '')
     setIsEditing(true)
   }
 
@@ -134,12 +139,13 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
     if (!trimmed) {
       return
     }
-    onEditTask(task.id, trimmed)
+    onEditTask(task.id, trimmed, draftPlant || undefined)
     setIsEditing(false)
   }
 
   function handleCancel() {
     setDraft(task.text)
+    setDraftPlant(task.plant || '')
     setIsEditing(false)
   }
 
@@ -156,9 +162,12 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
       <div className={isFlipping ? 'plant-flipper is-flipping' : 'plant-flipper'}>
         {STAGES.map((stage) => {
           const isActive = stage.step === displayedStage
-          const hasFailed = Boolean(failedImages[stage.step])
+          const imageSrc = getStageImageSrc(currentPlant, stage.step, failedSources)
+          const altText = currentPlant
+            ? `${currentPlant.name}, ${stage.altSuffix}`
+            : `Garden plant, ${stage.altSuffix}`
 
-          if (hasFailed) {
+          if (!imageSrc) {
             return (
               <div
                 key={stage.step}
@@ -166,7 +175,7 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
                   isActive ? 'plant-fallback is-active' : 'plant-fallback'
                 }
                 role={isActive ? 'img' : undefined}
-                aria-label={isActive ? `${stage.label}: ${stage.alt}` : undefined}
+                aria-label={isActive ? `${stage.label}: ${altText}` : undefined}
                 aria-hidden={!isActive}
               >
                 <span className="plant-fallback-emoji">{stage.emoji}</span>
@@ -176,12 +185,12 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
 
           return (
             <img
-              key={stage.step}
+              key={`${currentPlant ? currentPlant.id : 'default'}-${stage.step}`}
               className={isActive ? 'plant-photo is-active' : 'plant-photo'}
-              src={stage.src}
-              alt={isActive ? stage.alt : ''}
+              src={imageSrc}
+              alt={isActive ? altText : ''}
               aria-hidden={!isActive}
-              onError={() => handleImageError(stage.step)}
+              onError={() => handleImageError(imageSrc)}
             />
           )
         })}
@@ -192,7 +201,12 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
   const growthBar = (
     <div className="growth-meta">
       <div className="stage-label-row">
-        <span className="stage-label">{currentStage.label}</span>
+        <span className="stage-label">
+          {currentStage.label}
+          {currentPlant && (
+            <span className="task-plant-name"> · {currentPlant.name}</span>
+          )}
+        </span>
         <span className="stage-step-text">
           Stage {activeIndex + 1} of 3
         </span>
@@ -250,7 +264,17 @@ function TaskItem({ task, activeFilter, onEditTask, onGrowTask, onDeleteTask }) 
                 aria-label="Rename task"
                 autoFocus
               />
+
+              <PlantPicker
+                name={`edit-plant-${task.id}`}
+                value={draftPlant}
+                onChange={setDraftPlant}
+                legend="Plant"
+                compact
+              />
+
               {growthBar}
+
               <div className="card-actions">
                 <button
                   type="button"

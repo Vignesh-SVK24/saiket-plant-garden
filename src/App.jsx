@@ -3,6 +3,8 @@ import FilterBar from './components/FilterBar.jsx'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 
+import { DEFAULT_PLANT_ID, getPlantById } from './plants.js'
+
 const STORAGE_KEY = 'gardenTodo.tasks'
 
 const FILTER_STAGE = {
@@ -27,13 +29,26 @@ function loadTasks() {
       return []
     }
 
-    return parsed.filter(
-      (item) =>
-        item &&
-        typeof item.id === 'string' &&
-        typeof item.text === 'string' &&
-        (item.stage === 0 || item.stage === 1 || item.stage === 2)
-    )
+    // Keep old saved tasks even when they have no plant field
+    return parsed
+      .filter(
+        (item) =>
+          item &&
+          typeof item.id === 'string' &&
+          typeof item.text === 'string' &&
+          (item.stage === 0 || item.stage === 1 || item.stage === 2)
+      )
+      .map((item) => {
+        const task = {
+          id: item.id,
+          text: item.text,
+          stage: item.stage,
+        }
+        if (typeof item.plant === 'string' && getPlantById(item.plant)) {
+          task.plant = item.plant
+        }
+        return task
+      })
   } catch {
     return []
   }
@@ -107,11 +122,12 @@ function App() {
     }
   }, [])
 
-  function addTask(text) {
+  function addTask(text, plantId = DEFAULT_PLANT_ID) {
     const newTask = {
       id: createId(),
       text: text,
       stage: 0,
+      plant: getPlantById(plantId) ? plantId : DEFAULT_PLANT_ID,
     }
     setTasks((prevTasks) => [...prevTasks, newTask])
 
@@ -121,11 +137,18 @@ function App() {
     }
   }
 
-  function editTask(id, newText) {
+  function editTask(id, newText, newPlantId) {
     setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id ? { ...task, text: newText } : task
-      )
+      prevTasks.map((task) => {
+        if (task.id !== id) {
+          return task
+        }
+        const updated = { ...task, text: newText }
+        if (typeof newPlantId === 'string' && getPlantById(newPlantId)) {
+          updated.plant = newPlantId
+        }
+        return updated
+      })
     )
   }
 
